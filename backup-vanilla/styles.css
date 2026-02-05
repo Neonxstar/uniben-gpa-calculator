@@ -1,0 +1,734 @@
+/* =====================================================
+   UNIBEN GPA Calculator
+   A calm, focused, academic tool
+   ===================================================== */
+
+:root {
+    /* Neutral Palette */
+    --bg-page: #f7f7f7;
+    --bg-card: #ffffff;
+    --bg-input: #f2f2f2;
+
+    /* Text - Clear hierarchy */
+    --text-primary: #111111;
+    --text-secondary: #4a4a4a;
+    --text-muted: #777777;
+    --text-hint: #999999;
+
+    /* Single Accent */
+    --accent: #2a7d6e;
+    --accent-soft: rgba(42, 125, 110, 0.08);
+
+    /* Borders */
+    --border: #e5e5e5;
+    --border-light: #eeeeee;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+    --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.08), 0 2px 4px rgba(0, 0, 0, 0.04);
+
+    /* Spacing - Tighter */
+    --space-2xs: 2px;
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 20px;
+    --space-xl: 28px;
+
+    /* Radius */
+    --radius-sm: 4px;
+    --radius-md: 6px;
+    --radius-lg: 10px;
+
+    /* Transition */
+    --ease: 150ms ease-out;
+}
+
+/* Reset */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    font-size: 16px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    line-height: 1.45;
+    min-height: 100vh;
+}
+
+/* App Container */
+.app-container {
+    max-width: 400px;
+    margin: 0 auto;
+    padding: var(--space-md);
+    padding-bottom: var(--space-xl);
+}
+
+/* =====================================================
+   Header
+   ===================================================== */
+.header {
+    padding: var(--space-lg) 0 var(--space-md);
+    text-align: center;
+}
+
+.logo {
+    display: block;
+}
+
+.logo-icon {
+    display: none;
+}
+
+.logo-text h1 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+    margin-bottom: var(--space-2xs);
+}
+
+.tagline {
+    font-size: 0.8125rem;
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+/* =====================================================
+   Tab Navigation
+   ===================================================== */
+.tab-nav {
+    display: flex;
+    margin-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--border);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: var(--space-sm) var(--space-sm) var(--space-md);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color var(--ease), border-color var(--ease);
+}
+
+.tab-btn:hover {
+    color: var(--text-secondary);
+}
+
+.tab-btn.active {
+    color: var(--text-primary);
+    border-bottom-color: var(--accent);
+}
+
+.tab-icon {
+    display: none;
+}
+
+/* =====================================================
+   Main Content
+   ===================================================== */
+.main-content {
+    flex: 1;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+/* =====================================================
+   GPA Results Card - Primary Focus
+   ===================================================== */
+.results-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    padding: var(--space-lg);
+    margin-bottom: var(--space-lg);
+    box-shadow: var(--shadow-lg);
+    position: relative;
+}
+
+/* Accent indicator */
+.results-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 0 0 2px 2px;
+}
+
+/* Primary GPA display */
+.results-card .result-item:first-child {
+    padding-bottom: var(--space-md);
+    margin-bottom: var(--space-md);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.result-item {
+    text-align: center;
+}
+
+.result-label {
+    display: block;
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    margin-bottom: var(--space-xs);
+}
+
+/* Primary GPA value - strongest element */
+.result-value {
+    font-size: 2.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    transition: opacity var(--ease);
+}
+
+/* Secondary values - clearly subordinate */
+.result-value.secondary {
+    font-size: 1.125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+}
+
+.result-divider {
+    display: none;
+}
+
+/* Secondary results layout */
+.results-card>.result-item:not(:first-child) {
+    display: inline-block;
+    width: 50%;
+    vertical-align: top;
+}
+
+/* CGPA Card */
+.cgpa-results .result-item.large {
+    padding-bottom: var(--space-md);
+    margin-bottom: var(--space-md);
+    border-bottom: 1px solid var(--border-light);
+}
+
+.cgpa-results .result-item.large .result-value {
+    font-size: 2.5rem;
+}
+
+.result-row {
+    display: flex;
+    justify-content: center;
+    gap: var(--space-xl);
+}
+
+.result-row .result-item {
+    width: auto;
+}
+
+/* =====================================================
+   Grading Scale Reference
+   ===================================================== */
+.info-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--space-lg);
+    overflow: hidden;
+}
+
+.info-toggle {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-md);
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    cursor: pointer;
+    transition: color var(--ease);
+}
+
+.info-toggle:hover {
+    color: var(--text-secondary);
+}
+
+.toggle-icon {
+    font-size: 0.625rem;
+    transition: transform var(--ease);
+}
+
+.info-card.collapsed .toggle-icon {
+    transform: rotate(-90deg);
+}
+
+.info-content {
+    padding: 0 var(--space-md) var(--space-md);
+}
+
+.info-card.collapsed .info-content {
+    display: none;
+}
+
+.grade-grid {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.grade-item {
+    flex: 1;
+    text-align: center;
+    padding: var(--space-sm) var(--space-xs);
+    background: var(--bg-input);
+    border-radius: var(--radius-sm);
+}
+
+.grade-item .grade {
+    display: block;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2xs);
+}
+
+.grade-item .points {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+}
+
+/* =====================================================
+   Courses Section
+   ===================================================== */
+.courses-section,
+.semesters-section {
+    margin-top: var(--space-xs);
+}
+
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-md);
+}
+
+.section-header h2 {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.add-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    padding: var(--space-sm) var(--space-md);
+    background: var(--accent);
+    border: none;
+    border-radius: var(--radius-md);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--ease), transform var(--ease);
+}
+
+.add-btn:hover {
+    background: #247263;
+}
+
+.add-btn:active {
+    transform: scale(0.97);
+}
+
+.add-btn span {
+    font-size: 0.9375rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+/* Course List */
+.courses-list,
+.semesters-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-sm);
+}
+
+/* Course Card */
+.course-card,
+.semester-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-md);
+    display: flex;
+    align-items: center;
+    gap: var(--space-md);
+    transition: border-color var(--ease), box-shadow var(--ease);
+}
+
+.course-card:hover,
+.semester-card:hover {
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+}
+
+.course-info,
+.semester-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.course-name,
+.semester-name {
+    font-weight: 500;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    margin-bottom: var(--space-2xs);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.course-details,
+.semester-details {
+    display: flex;
+    gap: var(--space-md);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.course-grade {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-radius: var(--radius-sm);
+    font-weight: 600;
+    font-size: 0.875rem;
+}
+
+.semester-gpa {
+    text-align: right;
+}
+
+.semester-gpa .gpa-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    line-height: 1.2;
+}
+
+.semester-gpa .gpa-label {
+    font-size: 0.6875rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.course-actions,
+.semester-actions {
+    display: flex;
+    gap: var(--space-xs);
+}
+
+.action-btn {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    color: var(--text-hint);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: all var(--ease);
+}
+
+.action-btn:hover {
+    background: var(--bg-input);
+    border-color: var(--border);
+    color: var(--text-secondary);
+}
+
+.action-btn.delete:hover {
+    background: #fef2f2;
+    border-color: #fecaca;
+    color: #b91c1c;
+}
+
+/* Empty State */
+.empty-state {
+    text-align: center;
+    padding: var(--space-xl) var(--space-md);
+}
+
+.empty-state.hidden {
+    display: none;
+}
+
+.empty-icon {
+    font-size: 1.75rem;
+    margin-bottom: var(--space-sm);
+    opacity: 0.35;
+}
+
+.empty-state p {
+    color: var(--text-muted);
+    font-size: 0.875rem;
+    margin-bottom: var(--space-2xs);
+}
+
+.empty-hint {
+    font-size: 0.75rem;
+    color: var(--text-hint);
+}
+
+/* =====================================================
+   Footer
+   ===================================================== */
+.footer {
+    padding: var(--space-xl) 0 var(--space-md);
+    text-align: center;
+}
+
+.footer p {
+    color: var(--text-hint);
+    font-size: 0.6875rem;
+    letter-spacing: 0.02em;
+}
+
+/* =====================================================
+   Modal
+   ===================================================== */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 200ms ease;
+}
+
+.modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+.modal {
+    width: 100%;
+    max-width: 400px;
+    background: var(--bg-card);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding: var(--space-lg);
+    padding-bottom: calc(var(--space-lg) + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%);
+    transition: transform 200ms ease;
+}
+
+.modal-overlay.active .modal {
+    transform: translateY(0);
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: var(--space-lg);
+}
+
+.modal-header h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.modal-close {
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--bg-input);
+    border: none;
+    border-radius: var(--radius-sm);
+    color: var(--text-muted);
+    font-size: 1.125rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background var(--ease), color var(--ease);
+}
+
+.modal-close:hover {
+    background: var(--border);
+    color: var(--text-secondary);
+}
+
+/* Form */
+.form-group {
+    margin-bottom: var(--space-md);
+}
+
+.form-group label {
+    display: block;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: var(--space-sm);
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: var(--space-md);
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    color: var(--text-primary);
+    font-size: 0.9375rem;
+    font-family: inherit;
+    transition: border-color var(--ease), box-shadow var(--ease), background var(--ease);
+}
+
+.form-group input:hover,
+.form-group select:hover {
+    border-color: #ccc;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--bg-card);
+    box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.form-group input::placeholder {
+    color: var(--text-hint);
+}
+
+.form-group select {
+    cursor: pointer;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='%23777' viewBox='0 0 16 16'%3E%3Cpath d='M8 11L3 6h10l-5 5z'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-md);
+}
+
+.modal-actions {
+    display: flex;
+    gap: var(--space-sm);
+    margin-top: var(--space-lg);
+}
+
+.btn-primary,
+.btn-secondary {
+    flex: 1;
+    padding: var(--space-md);
+    border-radius: var(--radius-md);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background var(--ease), transform var(--ease);
+}
+
+.btn-primary {
+    background: var(--accent);
+    border: none;
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background: #247263;
+}
+
+.btn-primary:active {
+    transform: scale(0.98);
+}
+
+.btn-secondary {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+
+.btn-secondary:hover {
+    background: var(--border-light);
+    color: var(--text-primary);
+}
+
+/* =====================================================
+   Responsive
+   ===================================================== */
+@media (min-width: 480px) {
+    .modal {
+        border-radius: var(--radius-lg);
+        margin: var(--space-lg);
+    }
+
+    .modal-overlay {
+        align-items: center;
+    }
+}
+
+/* =====================================================
+   Accessibility
+   ===================================================== */
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}

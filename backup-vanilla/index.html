@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculate your GPA and CGPA using the University of Benin grading system">
+    <meta name="theme-color" content="#f7f7f7">
+    <title>UNIBEN GPA Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-text">
+                    <h1>UNIBEN GPA Calculator</h1>
+                    <span class="tagline">University of Benin grading system</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Tab Navigation -->
+        <nav class="tab-nav">
+            <button class="tab-btn active" data-tab="gpa">Semester GPA</button>
+            <button class="tab-btn" data-tab="cgpa">Cumulative GPA</button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- GPA Calculator Tab -->
+            <section id="gpa-tab" class="tab-content active">
+                <!-- Results Card -->
+                <div class="results-card">
+                    <div class="result-item">
+                        <span class="result-label">Your GPA this semester</span>
+                        <span class="result-value" id="gpa-value">0.00</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Units</span>
+                        <span class="result-value secondary" id="total-units">0</span>
+                    </div>
+                    <div class="result-item">
+                        <span class="result-label">Points</span>
+                        <span class="result-value secondary" id="total-points">0</span>
+                    </div>
+                </div>
+
+                <!-- Grading Scale Info -->
+                <div class="info-card collapsed" id="grading-info">
+                    <button class="info-toggle" onclick="toggleGradingInfo()">
+                        <span>Grading scale</span>
+                        <span class="toggle-icon">▼</span>
+                    </button>
+                    <div class="info-content">
+                        <div class="grade-grid">
+                            <div class="grade-item"><span class="grade">A</span><span class="points">5</span></div>
+                            <div class="grade-item"><span class="grade">B</span><span class="points">4</span></div>
+                            <div class="grade-item"><span class="grade">C</span><span class="points">3</span></div>
+                            <div class="grade-item"><span class="grade">D</span><span class="points">2</span></div>
+                            <div class="grade-item"><span class="grade">E</span><span class="points">1</span></div>
+                            <div class="grade-item"><span class="grade">F</span><span class="points">0</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Courses List -->
+                <div class="courses-section">
+                    <div class="section-header">
+                        <h2>Your courses</h2>
+                        <button class="add-btn" onclick="addCourse()">
+                            <span>+</span> Add course
+                        </button>
+                    </div>
+                    <div id="courses-list" class="courses-list"></div>
+                    <div class="empty-state" id="empty-courses">
+                        <div class="empty-icon">📋</div>
+                        <p>No courses yet</p>
+                        <p class="empty-hint">Add your courses to calculate GPA</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CGPA Calculator Tab -->
+            <section id="cgpa-tab" class="tab-content">
+                <!-- CGPA Results Card -->
+                <div class="results-card cgpa-results">
+                    <div class="result-item large">
+                        <span class="result-label">Your cumulative GPA</span>
+                        <span class="result-value" id="cgpa-value">0.00</span>
+                    </div>
+                    <div class="result-row">
+                        <div class="result-item">
+                            <span class="result-label">Units</span>
+                            <span class="result-value secondary" id="cgpa-total-units">0</span>
+                        </div>
+                        <div class="result-item">
+                            <span class="result-label">Points</span>
+                            <span class="result-value secondary" id="cgpa-total-points">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Semesters List -->
+                <div class="semesters-section">
+                    <div class="section-header">
+                        <h2>Your semesters</h2>
+                        <button class="add-btn" onclick="addSemester()">
+                            <span>+</span> Add semester
+                        </button>
+                    </div>
+                    <div id="semesters-list" class="semesters-list"></div>
+                    <div class="empty-state" id="empty-semesters">
+                        <div class="empty-icon">📚</div>
+                        <p>No semesters yet</p>
+                        <p class="empty-hint">Add your semester results to calculate CGPA</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built for UNIBEN students</p>
+        </footer>
+    </div>
+
+    <!-- Add/Edit Course Modal -->
+    <div class="modal-overlay" id="course-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Add course</h3>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <form id="course-form" onsubmit="saveCourse(event)">
+                <div class="form-group">
+                    <label for="course-name">Course code</label>
+                    <input type="text" id="course-name" placeholder="e.g. MTH 101" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="credit-unit">Credit units</label>
+                        <select id="credit-unit" required>
+                            <option value="">Select</option>
+                            <option value="1">1 unit</option>
+                            <option value="2">2 units</option>
+                            <option value="3">3 units</option>
+                            <option value="4">4 units</option>
+                            <option value="5">5 units</option>
+                            <option value="6">6 units</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="grade">Grade</label>
+                        <select id="grade" required>
+                            <option value="">Select</option>
+                            <option value="A">A</option>
+                            <option value="B">B</option>
+                            <option value="C">C</option>
+                            <option value="D">D</option>
+                            <option value="E">E</option>
+                            <option value="F">F</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Semester Modal -->
+    <div class="modal-overlay" id="semester-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="semester-modal-title">Add semester</h3>
+                <button class="modal-close" onclick="closeSemesterModal()">&times;</button>
+            </div>
+            <form id="semester-form" onsubmit="saveSemester(event)">
+                <div class="form-group">
+                    <label for="semester-name">Semester name</label>
+                    <input type="text" id="semester-name" placeholder="e.g. 100 Level, First Semester" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="semester-units">Credit units</label>
+                        <input type="number" id="semester-units" placeholder="e.g. 18" min="1" max="50" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="semester-gpa">GPA</label>
+                        <input type="number" id="semester-gpa" placeholder="e.g. 4.25" min="0" max="5" step="0.01"
+                            required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-secondary" onclick="closeSemesterModal()">Cancel</button>
+                    <button type="submit" class="btn-primary">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
